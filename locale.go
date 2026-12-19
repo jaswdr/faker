@@ -8,6 +8,8 @@ const (
 	LocaleEnUS LocaleCode = "en_US"
 	// LocaleDeDE is the German (Germany) locale.
 	LocaleDeDE LocaleCode = "de_DE"
+	// LocaleEnPK is the English (Pakistan) locale.
+	LocaleEnPK LocaleCode = "en_PK"
 )
 
 // LocaleData holds localized name data for a locale.
@@ -20,6 +22,7 @@ type LocaleData struct {
 
 var localeRegistry = map[LocaleCode]LocaleData{
 	LocaleDeDE: localeDeDE,
+	LocaleEnPK: localeEnPK,
 }
 
 // RegisterLocale adds or replaces locale data for custom locale support.

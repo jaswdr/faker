@@ -30,6 +30,17 @@ func TestGermanLocaleNames(t *testing.T) {
 	Expect(t, true, contains(localeDeDE.LastName, last))
 }
 
+func TestPakistanLocaleNames(t *testing.T) {
+	f := NewWithSeedInt64(42).WithLocale(LocaleEnPK)
+	p := f.Person()
+
+	for i := 0; i < 50; i++ {
+		Expect(t, true, contains(localeEnPK.FirstNameMale, p.FirstNameMale()))
+		Expect(t, true, contains(localeEnPK.FirstNameFemale, p.FirstNameFemale()))
+		Expect(t, true, contains(localeEnPK.LastName, p.LastName()))
+	}
+}
+
 func TestRegisterLocale(t *testing.T) {
 	custom := LocaleData{
 		Code:            "test_XX",
