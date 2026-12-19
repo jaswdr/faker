@@ -41,6 +41,12 @@ func TestPakistanLocaleNames(t *testing.T) {
 	}
 }
 
+func TestPakistanLocaleMaleAndFemaleNamesDiffer(t *testing.T) {
+	for _, name := range localeEnPK.FirstNameMale {
+		Expect(t, false, contains(localeEnPK.FirstNameFemale, name))
+	}
+}
+
 func TestRegisterLocale(t *testing.T) {
 	custom := LocaleData{
 		Code:            "test_XX",
