@@ -142,7 +142,7 @@ Access generators via `f := faker.New()` then `f.<Provider>().<Method>()`.
 | `Color()` | `Hex`, `RGB`, `SafeColorName` | Colors |
 | `File()` / `Directory()` | `Extension`, `Path`, `AbsolutePath` | File system paths |
 | `Struct()` | `Fill`, `FillWithDepth`, `RegisterFunction` | Struct tag filling |
-| `Crypto()` | `BitcoinAddress`, `EthereumAddress` | Crypto addresses |
+| `Crypto()` | `BitcoinAddress`, `EthereumAddress`, `NanoAddress` | Crypto addresses |
 | `Image()` / `LoremFlickr()` / `ProfileImage()` | `Image` | Generated or remote images |
 | `Beer()`, `Car()`, `Food()`, `Pet()`, `Gamer()`, `Pokemon()`, `Music()`, `YouTube()` | various | Specialty datasets |
 

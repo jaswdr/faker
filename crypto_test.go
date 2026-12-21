@@ -140,6 +140,19 @@ func TestEtheriumAddress(t *testing.T) {
 	Expect(t, true, len(c.EthereumAddress()) == ethLen)
 }
 
+func TestNanoAddress(t *testing.T) {
+	c := New().Crypto()
+	for i := 0; i < 100; i++ {
+		addr := c.NanoAddress()
+		Expect(t, nanoLen, len(addr))
+		Expect(t, true, strings.HasPrefix(addr, nanoPrefix))
+		Expect(t, true, addr[5] == '1' || addr[5] == '3')
+		for _, r := range addr[len(nanoPrefix):] {
+			Expect(t, true, strings.ContainsRune(nanoAlphabet, r))
+		}
+	}
+}
+
 func TestAlgorithmRange(t *testing.T) {
 	for k, tc := range []TestCaseAlnum{
 		{

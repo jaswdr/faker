@@ -14,6 +14,10 @@ var (
 	bitcoinMax = 35
 	ethLen     = 42
 	ethPrefix  = "0x"
+
+	nanoAlphabet = "13456789abcdefghijkmnopqrstuwxyz"
+	nanoPrefix   = "nano_"
+	nanoLen      = 65
 )
 
 // Checks whether the ascii value provided is in the exclusion for bitcoin.
@@ -123,4 +127,18 @@ func (c Crypto) EtheriumAddress() string {
 // EthereumAddress returns a hexadecimal ethereum address of 42 characters.
 func (c Crypto) EthereumAddress() string {
 	return c.EtheriumAddress()
+}
+
+// NanoAddress returns a Nano (XNO) address of 65 characters: "nano_", then "1" or "3", then 59 characters of
+// Nano's base32 alphabet (no 0, 2, l or v). Like the other addresses here, the format is right but the
+// checksum in the last 8 characters is random, so it is not a real account.
+func (c Crypto) NanoAddress() string {
+	var b strings.Builder
+	b.Grow(nanoLen)
+	b.WriteString(nanoPrefix)
+	b.WriteByte("13"[c.Faker.IntBetween(0, 1)])
+	for i := 0; i < nanoLen-len(nanoPrefix)-1; i++ {
+		b.WriteByte(nanoAlphabet[c.Faker.IntBetween(0, len(nanoAlphabet)-1)])
+	}
+	return b.String()
 }
