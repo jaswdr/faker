@@ -281,6 +281,35 @@ func TestIntBetweenWithMinMaxInt64ReturnDifferentValues(t *testing.T) {
 	Expect(t, value1 != value2, true, value1, value2)
 }
 
+func testBetweenWideRange[T number](t *testing.T, fn func(minN, maxN T) T, minN, maxN T) {
+	t.Helper()
+	low, high := 0, 0
+	for i := 0; i < 1000; i++ {
+		value := fn(minN, maxN)
+		if value < minN || value > maxN {
+			t.Fatalf("(%T) %v is not between %v and %v", value, value, minN, maxN)
+		}
+		if value < minN/2 {
+			low++
+		}
+		if value > maxN/2 {
+			high++
+		}
+	}
+	Expect(t, true, low > 0)
+	Expect(t, true, high > 0)
+}
+
+// The difference between the limits does not fit in the type.
+func TestIntBetweenWithRangeWiderThanMaxInt(t *testing.T) {
+	f := New()
+	testBetweenWideRange(t, f.IntBetween, math.MinInt+1, math.MaxInt)
+	testBetweenWideRange(t, f.Int8Between, -100, 100)
+	testBetweenWideRange(t, f.Int16Between, -20000, 20000)
+	testBetweenWideRange(t, f.Int32Between, -2000000000, 2000000000)
+	testBetweenWideRange(t, f.Int64Between, math.MinInt64, math.MaxInt64-1)
+}
+
 func TestIntBetweenWithInvalidInterval(t *testing.T) {
 	f := New()
 	value := f.IntBetween(100, 50)

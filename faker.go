@@ -399,6 +399,12 @@ func between[T number](minN, maxN T, rand GeneratorInterface) T {
 		return minN
 	}
 
+	// Handle signed ranges wider than the maximum value, for which diff overflows
+	if diff < 0 {
+		span := uint64(maxN) - uint64(minN)
+		return minN + T(rand.Uint64n(span+1))
+	}
+
 	// Generate random value based on type
 	var value T
 	if diff == maxInt(maxN) {
