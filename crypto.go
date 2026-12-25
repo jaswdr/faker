@@ -1,6 +1,7 @@
 package faker
 
 import (
+	"encoding/binary"
 	"strings"
 )
 
@@ -14,6 +15,10 @@ var (
 	bitcoinMax = 35
 	ethLen     = 42
 	ethPrefix  = "0x"
+
+	nanoAlphabet = "13456789abcdefghijkmnopqrstuwxyz"
+	nanoPrefix   = "nano_"
+	nanoLen      = 65
 )
 
 // Checks whether the ascii value provided is in the exclusion for bitcoin.
@@ -123,4 +128,15 @@ func (c Crypto) EtheriumAddress() string {
 // EthereumAddress returns a hexadecimal ethereum address of 42 characters.
 func (c Crypto) EthereumAddress() string {
 	return c.EtheriumAddress()
+}
+
+// NanoAddress returns a Nano (XNO) address of 65 characters: "nano_" and 60 characters of Nano's base32
+// alphabet (no 0, 2, l or v). It encodes a random 32-byte public key and its Blake2b checksum, so the address
+// passes the checksum check of Nano wallets and libraries.
+func (c Crypto) NanoAddress() string {
+	var key [32]byte
+	for i := 0; i < len(key); i += 8 {
+		binary.BigEndian.PutUint64(key[i:], c.Faker.UInt64())
+	}
+	return nanoEncode(key)
 }
