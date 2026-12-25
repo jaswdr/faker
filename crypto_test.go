@@ -1,7 +1,9 @@
 package faker
 
 import (
+	"encoding/hex"
 	"fmt"
+	"math/big"
 	"strings"
 	"testing"
 )
@@ -142,7 +144,7 @@ func TestEtheriumAddress(t *testing.T) {
 
 func TestNanoAddress(t *testing.T) {
 	c := New().Crypto()
-	for i := 0; i < 100; i++ {
+	for i := 0; i < 1000; i++ {
 		addr := c.NanoAddress()
 		Expect(t, nanoLen, len(addr))
 		Expect(t, true, strings.HasPrefix(addr, nanoPrefix))
@@ -150,6 +152,71 @@ func TestNanoAddress(t *testing.T) {
 		for _, r := range addr[len(nanoPrefix):] {
 			Expect(t, true, strings.ContainsRune(nanoAlphabet, r))
 		}
+		if !nanoChecksumOK(addr) {
+			t.Fatalf("nano address %q fails the Blake2b checksum", addr)
+		}
+	}
+}
+
+// nanoChecksumOK decodes an address without nanoEncode: the 60 characters hold 4 zero bits, the 32-byte
+// public key and a 5-byte checksum, which must equal the key's 5-byte Blake2b digest, byte-reversed.
+func nanoChecksumOK(address string) bool {
+	n := new(big.Int)
+	for _, r := range strings.TrimPrefix(address, nanoPrefix) {
+		i := strings.IndexRune(nanoAlphabet, r)
+		if i < 0 {
+			return false
+		}
+		n.Lsh(n, 5).Or(n, big.NewInt(int64(i)))
+	}
+	if n.BitLen() > 296 {
+		return false
+	}
+	var raw [37]byte
+	n.FillBytes(raw[:])
+	sum := blake2b40(raw[:32])
+	for i := 0; i < 5; i++ {
+		if raw[32+i] != sum[4-i] {
+			return false
+		}
+	}
+	return true
+}
+
+func TestNanoEncodeKnownAccounts(t *testing.T) {
+	for _, tc := range []struct{ key, address string }{
+		// Genesis account
+		{"E89208DD038FBB269987689621D52292AE9C35941A7484756ECCED92A65093BA", "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"},
+		// Burn address (all-zero key)
+		{"0000000000000000000000000000000000000000000000000000000000000000", "nano_1111111111111111111111111111111111111111111111111111hifc8npp"},
+	} {
+		raw, err := hex.DecodeString(tc.key)
+		Expect(t, nil, err)
+		var key [32]byte
+		copy(key[:], raw)
+		Expect(t, tc.address, nanoEncode(key))
+		Expect(t, true, nanoChecksumOK(tc.address))
+	}
+
+	// One changed character breaks the checksum
+	Expect(t, false, nanoChecksumOK("nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr4"))
+}
+
+func TestBlake2b40(t *testing.T) {
+	// Blake2b with a 5-byte digest, as computed by Python's hashlib.blake2b(digest_size=5)
+	for in, want := range map[string]string{
+		"":    "7d64c5272e",
+		"abc": "44229fc0ef",
+	} {
+		got := blake2b40([]byte(in))
+		Expect(t, want, hex.EncodeToString(got[:]))
+	}
+}
+
+func TestNanoAddressSeeded(t *testing.T) {
+	a, b := NewWithSeedInt64(42).Crypto(), NewWithSeedInt64(42).Crypto()
+	for i := 0; i < 100; i++ {
+		Expect(t, a.NanoAddress(), b.NanoAddress())
 	}
 }
 
