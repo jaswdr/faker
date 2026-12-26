@@ -218,3 +218,21 @@ func TestRandomBitcoin(t *testing.T) {
 		})
 	}
 }
+
+func TestEthereumAddressIsLowercaseHex(t *testing.T) {
+	c := New().Crypto()
+	seen := map[rune]bool{}
+	for i := 0; i < 100; i++ {
+		for _, addr := range []string{c.EtheriumAddress(), c.EthereumAddress()} {
+			Expect(t, ethLen, len(addr))
+			Expect(t, ethPrefix, addr[:len(ethPrefix)])
+			for _, r := range addr[len(ethPrefix):] {
+				if !strings.ContainsRune("0123456789abcdef", r) {
+					t.Fatalf("%q is not a lowercase hexadecimal ethereum address", addr)
+				}
+				seen[r] = true
+			}
+		}
+	}
+	Expect(t, 16, len(seen))
+}
