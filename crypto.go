@@ -112,12 +112,11 @@ func (c Crypto) BitcoinAddress() string {
 func (c Crypto) EtheriumAddress() string {
 	address := []string{ethPrefix}
 
-	for i := 0; i < ethLen-2; i++ {
-		asciiStart, asciiEnd := c.algorithmRange()
-		val := c.Faker.IntBetween(asciiStart, asciiEnd)
-		address = append(address, string(rune(val)))
+	for i := 0; i < ethLen-len(ethPrefix); i++ {
+		address = append(address, c.Faker.RandomStringElement(hexDigits))
 	}
-	return strings.Join(address, "")
+	// Mixed case means an EIP-55 checksum, so return all lowercase
+	return strings.ToLower(strings.Join(address, ""))
 }
 
 // EthereumAddress returns a hexadecimal ethereum address of 42 characters.
