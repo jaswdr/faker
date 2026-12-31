@@ -1839,6 +1839,21 @@ func TestRandomDigitNotNullBounds(t *testing.T) {
 	}
 }
 
+// TestRandomDigitNotNullCoversAllDigits tests that every non-zero digit,
+// including 9, can be returned by RandomDigitNotNull
+func TestRandomDigitNotNullCoversAllDigits(t *testing.T) {
+	f := NewWithSeedInt64(42)
+	seen := make(map[int]bool)
+	for i := 0; i < 10000; i++ {
+		seen[f.RandomDigitNotNull()] = true
+	}
+	for digit := 1; digit <= 9; digit++ {
+		if !seen[digit] {
+			t.Errorf("RandomDigitNotNull never returned %d", digit)
+		}
+	}
+}
+
 // TestRandomDigitNotExclusion tests that RandomDigitNot excludes specified digits
 func TestRandomDigitNotExclusion(t *testing.T) {
 	f := New()
