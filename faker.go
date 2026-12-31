@@ -192,7 +192,7 @@ func (f Faker) RandomDigitNot(ignore ...int) int {
 
 // RandomDigitNotNull returns a fake random digit that is not null for Faker
 func (f Faker) RandomDigitNotNull() int {
-	return f.Generator.Int()%8 + 1
+	return f.IntBetween(1, 9)
 }
 
 // RandomNumber returns a fake random integer number for Faker.
